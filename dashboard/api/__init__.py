@@ -54,6 +54,7 @@ MODULES = (
     "workspace",
     "source_control",
     "terminals",
+    "terminal_attach",
     "workspace_preview",
     "workstreams",
     "waiting",

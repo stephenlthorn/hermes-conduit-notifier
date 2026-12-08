@@ -19,6 +19,7 @@ from __future__ import annotations
 import errno
 import os
 import secrets
+import select
 import signal
 import struct
 import threading
@@ -90,7 +91,8 @@ def _size(cols: Any, rows: Any) -> Tuple[int, int]:
 
 class Terminal:
     def __init__(self, owner: str, root: str, title: str, cols: int, rows: int,
-                 argv: Optional[List[str]] = None, clock: Callable[[], float] = time.time) -> None:
+                 argv: Optional[List[str]] = None, clock: Callable[[], float] = time.time,
+                 nonblocking: bool = False) -> None:
         self.id = secrets.token_urlsafe(12)
         self.owner = owner
         self.root = root
@@ -125,6 +127,11 @@ class Terminal:
         finally:
             os.close(slave)
         self.pid, self.fd = self._process.pid, master
+        if nonblocking:
+            # Attach relays must never leave an input worker stuck on a full
+            # PTY. The reader below waits rather than treating EAGAIN as EOF.
+            # Existing shell callers keep their old behavior.
+            os.set_blocking(master, False)
         self._resize_fd(cols, rows)
         self._reader = threading.Thread(target=self._read, name=f"conduit-terminal-{self.id[:6]}", daemon=True)
         self._reader.start()
@@ -137,6 +144,9 @@ class Terminal:
                 chunk = os.read(self.fd, READ_CHUNK)
             except OSError as exc:
                 if exc.errno == errno.EINTR:
+                    continue
+                if exc.errno == errno.EAGAIN:
+                    select.select([self.fd], [], [], 0.1)
                     continue
                 chunk = b""
             if not chunk:

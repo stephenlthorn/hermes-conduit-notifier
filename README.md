@@ -15,6 +15,45 @@ Hermes Conduit Notifier is the open-source Hermes plugin that connects a Hermes 
 
 Every route sits behind the Hermes dashboard's own auth. The plugin holds no Apple Push Notification service key and no dashboard credentials: Apple credentials stay on the push relay, so self-hosted users never need to copy a shared signing key onto their gateway, and provider keys and sign-ins never leave this host. What each party can see is in the [privacy policy](https://kaishi00.github.io/hermes-conduit-notifier/privacy/).
 
+## Live co-coding: existing tmux sessions
+
+Clients advertising the Co-code → Existing session interface can use host
+capability `terminal-attach-v1`. Install tmux 3.2+ on a Linux or Mac Hermes host
+and start the coding program in tmux yourself. Attach reads the OS user's
+default tmux server; it does not discover arbitrary sockets or SSH hosts and
+does not start a new shell. A trusted paired dashboard connection grants
+terminal access, not a folder sandbox: each eligible local profile can list
+that host user's sessions, but an opaque session ID cannot cross profiles.
+Hosted/locked installs, SSH profiles and Windows hosts refuse attachment.
+
+Every connection starts in view mode. Take Keyboard Control explicitly;
+another Conduit controller is refused until an explicit takeover. Native
+tmux clients are not detached. Detach, backgrounding or losing the connection
+ends only Conduit's tmux client, not the program. Reconnect always starts in
+view mode with a fresh screen; no keystrokes are replayed. Screen output and
+input stay in bounded host memory, never chat or plugin logs/files. The
+terminal renderer must not treat output as HTML or automatically grant
+clipboard, file, URL-opening or other device permissions to escape sequences.
+
+The existing Settings → Approvals & safety → Allow terminals switch also
+controls attachments: turning it off disconnects attachments within one
+second without ending the user's tmux sessions. Dashboard auth/profile
+permission is checked before input and on idle sockets too.
+Paired app session tokens and Hermes' native plugin socket gate are supported;
+one-use browser tickets and internal credentials fail closed rather than
+being reused or skipping revocation checks. Refresh the
+session list if a session ended or the host restarted; install tmux and
+restart the dashboard if the host reports it missing. Clients without this
+capability keep their existing shell terminals; Watch, CarPlay and voice
+do not offer interactive keyboard control.
+
+The authenticated routes are `GET /api/plugins/conduit_push/terminals/attach/sessions`
+and `WS /api/plugins/conduit_push/terminals/attach/socket?id=...&profile=...`.
+The socket speaks `hello`, base64 `output`, explicit `control`, literal
+`input`, `resize`, `detach`, `error` and `exit`; see
+[`docs/terminal-attach.md`](docs/terminal-attach.md) for the wire contract.
+
+
 ## Install
 
 Run these commands on the machine where Hermes is installed:

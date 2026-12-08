@@ -348,6 +348,7 @@ ROUTE_CAPABILITIES = (
     # /terminals and its socket: shells on the host in a Folder root, kept
     # running while nothing shows them, for the desktop's terminal drawer.
     "terminals",
+    "terminal-attach-v1",
     # /workspace/preview/{port}/...: a page a dev server on this host serves,
     # wrapped, for the desktop's Browser tabs; follows the terminals switch.
     "workspace-preview",

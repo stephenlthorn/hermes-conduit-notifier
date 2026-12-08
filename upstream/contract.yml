@@ -122,6 +122,11 @@ keywords: [websocket, profile, plugin_api, isolation, consent, refused, ticket, 
 # What each integration point feeds in Conduit, for whoever reads an alert.
 # Feature map entries are in hermes-conduit docs/FEATURE_MAP.md.
 notes:
+  terminal attach: >-
+    Coding workspace's terminal-attach-v1 lists and attaches existing local tmux sessions.
+    terminal_attach reuses grok_live's Hermes socket auth and origin checks, rechecking
+    auth/profile permissions on every frame and once per second while idle. The terminals
+    switch, managed boundary and SSH profile gate apply; detach never kills a session.
   hand-off titles: >-
     work_tool._model_title names a workstream the plugin starts for a Bot Chat turn's rest with
     agent.title_generator.generate_title(text, timeout=8), the ask and the steps taken, before it starts
@@ -1211,6 +1216,8 @@ routes:
   - DELETE /terminals
   - GET /terminals
   - POST /terminals
+  - GET /terminals/attach/sessions
+  - WS /terminals/attach/socket
   - POST /terminals/rename
   - GET /terminals/settings
   - POST /terminals/settings

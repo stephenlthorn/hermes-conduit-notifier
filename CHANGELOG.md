@@ -13,6 +13,12 @@ checks it). The format is fixed, because Conduit reads it:
 - One line per change, starting with `- `. Fixes say what goes wrong without
   the update. Plain words: these show on a phone.
 
+## 0.244.0 (2026-12-08)
+
+### New and improved
+
+- Co-code with an existing tmux session on your paired Mac or Linux Hermes host: view its live screen, explicitly take keyboard control and detach without ending the program. Allow terminals controls access; reconnect always starts read-only. Requires a Conduit client with Existing session support.
+
 ## 0.243.4 (2026-12-08)
 
 ### Fixes
